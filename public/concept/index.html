@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upstack — Concept</title>
+<meta name="description" content="Upstack Kenya Limited — a 3D concept for the next version of the website.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04070d;
+    --ink: #e8eef6;
+    --muted: #8593a8;
+    --line: rgba(232, 238, 246, 0.12);
+    --green: #39b54a;
+    --blue: #2196e3;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Space Grotesk', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.5; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  #scene { position: fixed; inset: 0; z-index: 0; display: block; }
+  .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(4,7,13,.85) 100%); }
+  .scanlines { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .05;
+    background: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px); }
+
+  main { position: relative; z-index: 2; }
+
+  /* ---------- HUD ---------- */
+  .hud { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
+    align-items: center; padding: 22px clamp(16px, 4vw, 48px); font-family: var(--mono); font-size: 12px;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .brand { font-family: var(--sans); font-weight: 700; font-size: 20px; letter-spacing: -.02em; text-transform: none; color: var(--ink); }
+  .brand b { color: var(--green); font-weight: 700; }
+  .hud nav { display: flex; gap: 28px; }
+  .hud nav a:hover { color: var(--ink); }
+  .hud .cta { border: 1px solid var(--green); color: var(--green); padding: 9px 14px; }
+  .hud .cta:hover { background: var(--green); color: var(--bg); }
+  .rail { position: fixed; z-index: 5; right: clamp(16px, 3vw, 40px); top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 14px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .rail span { display: flex; align-items: center; gap: 10px; justify-content: flex-end; transition: color .3s; }
+  .rail span::after { content: ''; width: 18px; height: 1px; background: currentColor; transition: width .3s; }
+  .rail span.on { color: var(--green); }
+  .rail span.on::after { width: 36px; }
+  .readout { position: fixed; z-index: 5; left: clamp(16px, 4vw, 48px); bottom: 22px; font-family: var(--mono);
+    font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+  .readout em { color: var(--green); font-style: normal; }
+
+  /* ---------- Sections ---------- */
+  section { min-height: 100vh; display: flex; align-items: center; padding: 120px clamp(16px, 6vw, 96px); }
+  .wrap { width: 100%; max-width: 1180px; margin: 0 auto; }
+  .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--green);
+    margin-bottom: 22px; display: inline-block; }
+  .tag::before { content: '// '; color: var(--muted); }
+
+  .hero h1 { font-size: clamp(3rem, 9vw, 8.5rem); line-height: .92; letter-spacing: -.045em; font-weight: 700; max-width: 11ch; }
+  .hero h1 .thin { font-weight: 400; color: var(--muted); }
+  .hero p { margin-top: 28px; max-width: 46ch; font-size: clamp(1rem, 1.4vw, 1.2rem); color: #b9c4d4; }
+  .hero .actions { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn { font-family: var(--mono); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; padding: 16px 22px;
+    border: 1px solid var(--line); background: rgba(4,7,13,.5); backdrop-filter: blur(6px); transition: border-color .25s, background .25s, color .25s; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: var(--bg); font-weight: 500; }
+  .btn.primary:hover { background: #4fd062; }
+  .scroll-hint { margin-top: 70px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .14em; }
+  .scroll-hint i { display: inline-block; width: 1px; height: 34px; background: var(--green); vertical-align: middle; margin-right: 12px;
+    animation: drip 2.2s ease-in-out infinite; transform-origin: top; }
+  @keyframes drip { 0%,100% { transform: scaleY(.2); } 50% { transform: scaleY(1); } }
+
+  .layer { justify-content: flex-start; }
+  .layer.right .panel { margin-left: auto; }
+  .panel { max-width: 520px; padding: 34px; border: 1px solid var(--line); background: rgba(4, 7, 13, .62); backdrop-filter: blur(10px);
+    position: relative; }
+  .panel::before, .panel::after { content: ''; position: absolute; width: 14px; height: 14px; border-color: var(--green); border-style: solid; }
+  .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+  .panel .idx { font-family: var(--mono); font-size: 64px; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(232,238,246,.3); margin-bottom: 14px; }
+  .panel h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); letter-spacing: -.03em; line-height: 1.05; margin-bottom: 14px; }
+  .panel p { color: #aab5c5; }
+  .panel ul { list-style: none; margin-top: 24px; border-top: 1px solid var(--line); }
+  .panel li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line);
+    font-size: 15px; }
+  .panel li span { font-family: var(--mono); font-size: 11px; color: var(--muted); align-self: center; white-space: nowrap; }
+  .panel li a:hover { color: var(--green); }
+
+  .contact { text-align: left; }
+  .contact h2 { font-size: clamp(2.6rem, 7vw, 6.5rem); line-height: .95; letter-spacing: -.04em; max-width: 12ch; }
+  .contact h2 span { color: var(--green); }
+  .contact .grid { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .contact .grid a, .contact .grid div { padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .contact .grid small { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .contact .grid strong { font-size: 1.3rem; font-weight: 500; }
+  .contact .grid a:hover strong { color: var(--green); }
+
+  footer { position: relative; z-index: 2; padding: 30px clamp(16px, 6vw, 96px) 70px; font-family: var(--mono); font-size: 11px;
+    color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  /* reveal */
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+
+  .nogl #scene { display: none; }
+  .nogl body, body.nogl { background: radial-gradient(80% 60% at 70% 30%, #0b2a3a 0%, var(--bg) 60%); }
+
+  @media (max-width: 860px) {
+    .hud nav { display: none; }
+    .rail { display: none; }
+    .contact .grid { grid-template-columns: 1fr; }
+    .panel { padding: 26px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rv { opacity: 1; transform: none; transition: none; }
+    .scroll-hint i { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div class="scanlines"></div>
+
+<header class="hud">
+  <a class="brand" href="/"><b>Up</b>stack</a>
+  <nav>
+    <a href="#l1">Infrastructure</a>
+    <a href="#l2">Security</a>
+    <a href="#l3">Software</a>
+    <a href="#l4">Intelligence</a>
+  </nav>
+  <a class="cta" href="https://wa.me/254700133757" target="_blank" rel="noopener noreferrer">Talk to us</a>
+</header>
+
+<div class="rail" aria-hidden="true">
+  <span data-for="top">00</span>
+  <span data-for="l1">01</span>
+  <span data-for="l2">02</span>
+  <span data-for="l3">03</span>
+  <span data-for="l4">04</span>
+  <span data-for="contact">05</span>
+</div>
+
+<div class="readout" aria-hidden="true">NBO · −1.29° 36.82° · LAYER <em id="layerNo">00</em> / 04</div>
+
+<main>
+  <section class="hero" id="top">
+    <div class="wrap">
+      <span class="tag rv">Upstack Kenya Limited · Nairobi</span>
+      <h1 class="rv">Build the stack <span class="thin">your business runs on.</span></h1>
+      <p class="rv">Servers, cameras, software and AI, set up by one team in Nairobi and supported around the clock. Scroll through the four layers.</p>
+      <div class="actions rv">
+        <a class="btn primary" href="#l1">Explore the layers</a>
+        <a class="btn" href="https://wa.me/254700133757" target="_blank" rel="noopener noreferrer">WhatsApp 0700 133 757</a>
+      </div>
+      <div class="scroll-hint rv"><i></i>SCROLL</div>
+    </div>
+  </section>
+
+  <section class="layer" id="l1">
+    <div class="wrap">
+      <div class="panel rv">
+        <div class="idx">01</div>
+        <span class="tag">Layer one</span>
+        <h2>Infrastructure</h2>
+        <p>The hardware underneath everything: servers, cloud, networks, phones and the equipment to run them.</p>
+        <ul>
+          <li><a href="/services/server-install-config-maintenance">Server install &amp; maintenance</a><span>ON-SITE</span></li>
+          <li><a href="/services/cloud-solutions">Cloud migration &amp; hosting</a><span>HYBRID</span></li>
+          <li><a href="/services/ip-phones-install-config-maintenance">IP phone systems</a><span>VOIP</span></li>
+          <li><a href="/services/it-equipment-sourcing">IT equipment sourcing</a><span>SUPPLY</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer right" id="l2">
+    <div class="wrap">
+      <div class="panel rv">
+        <div class="idx">02</div>
+        <span class="tag">Layer two</span>
+        <h2>Security</h2>
+        <p>Know who comes in and what happens on site, with cameras and access control you can check from your phone.</p>
+        <ul>
+          <li><a href="/services/cctv-install-config-maintenance">CCTV install &amp; monitoring</a><span>24/7</span></li>
+          <li><a href="/services/biometric-solutions">Biometric access &amp; attendance</a><span>FACE · FINGER</span></li>
+          <li><a href="/services/gaming-it-support-24-7">IT support around the clock</a><span>ON CALL</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer" id="l3">
+    <div class="wrap">
+      <div class="panel rv">
+        <div class="idx">03</div>
+        <span class="tag">Layer three</span>
+        <h2>Software</h2>
+        <p>Websites, apps and business systems built for how you actually work, including SmartStock POS for shops.</p>
+        <ul>
+          <li><a href="/services/custom-software-systems-development">Custom systems</a><span>BUILD</span></li>
+          <li><a href="/services/erp-solutions-implementation">ERP setup &amp; migration</a><span>OPS</span></li>
+          <li><a href="/services/android-mobile-app-development">Android &amp; web apps</a><span>MOBILE</span></li>
+          <li><a href="/smartstock/">SmartStock POS</a><span>M-PESA</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="layer right" id="l4">
+    <div class="wrap">
+      <div class="panel rv">
+        <div class="idx">04</div>
+        <span class="tag">Layer four</span>
+        <h2>Intelligence</h2>
+        <p>Turn the data your systems collect into reports, forecasts and automation, then train your team to use them.</p>
+        <ul>
+          <li><a href="/services/ai-solutions">AI &amp; automation</a><span>MODELS</span></li>
+          <li><a href="/services/data-analysis">Data analysis &amp; reporting</a><span>INSIGHT</span></li>
+          <li><a href="/services/agritech-solutions">AgriTech</a><span>FIELD</span></li>
+          <li><a href="/services/training">Training</a><span>TEAMS</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <span class="tag rv">Start a project</span>
+      <h2 class="rv">Tell us what you need <span>built.</span></h2>
+      <div class="grid rv">
+        <a href="https://wa.me/254700133757" target="_blank" rel="noopener noreferrer"><small>WhatsApp</small><strong>0700 133 757</strong></a>
+        <a href="mailto:info@upstack.co.ke"><small>Email</small><strong>info@upstack.co.ke</strong></a>
+        <div><small>Office</small><strong>Nairobi, Kenya</strong></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© Upstack Kenya Limited</span>
+  <span>CONCEPT BUILD · <a href="/">Back to current site →</a></span>
+</footer>
+
+<script type="module">
+  // Reveal on scroll + active layer indicator
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) e.target.classList.add('in');
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+  const sections = ['top', 'l1', 'l2', 'l3', 'l4', 'contact'].map((id) => document.getElementById(id));
+  const railItems = [...document.querySelectorAll('.rail span')];
+  const layerNo = document.getElementById('layerNo');
+  let activeIdx = 0;
+  const secIo = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      activeIdx = sections.indexOf(e.target);
+      railItems.forEach((r, i) => r.classList.toggle('on', i === activeIdx));
+      layerNo.textContent = String(Math.min(activeIdx, 4)).padStart(2, '0');
+    }
+  }, { threshold: 0.5 });
+  sections.forEach((s) => secIo.observe(s));
+  railItems[0].classList.add('on');
+
+  // ---------- 3D scene ----------
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let THREE;
+  try {
+    THREE = await import('three');
+  } catch {
+    document.documentElement.classList.add('nogl');
+  }
+
+  if (THREE) startScene(THREE);
+
+  function startScene(THREE) {
+    const canvas = document.getElementById('scene');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    } catch {
+      document.documentElement.classList.add('nogl');
+      return;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setClearColor(0x04070d, 1);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x04070d, 0.055);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+
+    const GREEN = new THREE.Color(0x39b54a);
+    const BLUE = new THREE.Color(0x2196e3);
+    const stack = new THREE.Group();
+    scene.add(stack);
+
+    // Four slabs = the four layers. Each: dark body, glowing edges, a grid of nodes on top.
+    const slabs = [];
+    const W = 6, D = 6, H = 0.28;
+    for (let i = 0; i < 4; i++) {
+      const g = new THREE.Group();
+      const color = GREEN.clone().lerp(BLUE, i / 3);
+
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(W, H, D),
+        new THREE.MeshStandardMaterial({ color: 0x0a1220, metalness: 0.6, roughness: 0.35, transparent: true, opacity: 0.92 }),
+      );
+      g.add(body);
+
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(body.geometry),
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 }),
+      );
+      g.add(edges);
+
+      // surface grid
+      const grid = new THREE.GridHelper(W, 12, color, color);
+      grid.material.transparent = true;
+      grid.material.opacity = 0.18;
+      grid.position.y = H / 2 + 0.002;
+      g.add(grid);
+
+      // nodes on the surface (lit "components")
+      const nodeGeo = new THREE.BoxGeometry(0.22, 0.12, 0.22);
+      const nodeMat = new THREE.MeshBasicMaterial({ color });
+      const count = 10 + i * 4;
+      const nodes = new THREE.InstancedMesh(nodeGeo, nodeMat, count);
+      const m = new THREE.Matrix4();
+      const used = new Set();
+      for (let n = 0; n < count; n++) {
+        let gx, gz, key;
+        do { gx = Math.floor(Math.random() * 11) - 5; gz = Math.floor(Math.random() * 11) - 5; key = gx + ',' + gz; } while (used.has(key));
+        used.add(key);
+        const h = 0.6 + Math.random() * 2.2;
+        m.compose(new THREE.Vector3(gx * 0.5, H / 2 + 0.06 * h, gz * 0.5), new THREE.Quaternion(), new THREE.Vector3(1, h, 1));
+        nodes.setMatrixAt(n, m);
+      }
+      g.add(nodes);
+
+      const light = new THREE.PointLight(color, 6, 7, 2);
+      light.position.set(0, 0.9, 0);
+      g.add(light);
+
+      g.userData = { baseY: i * 0.9 - 1.35, phase: i * 0.9, edges, nodes };
+      g.position.y = g.userData.baseY;
+      stack.add(g);
+      slabs.push(g);
+    }
+
+    // vertical data streams between layers
+    const streamCount = 70;
+    const streamGeo = new THREE.BufferGeometry();
+    const streamPos = new Float32Array(streamCount * 3);
+    const streamSpeed = new Float32Array(streamCount);
+    for (let i = 0; i < streamCount; i++) {
+      streamPos[i * 3] = (Math.random() - 0.5) * W * 0.9;
+      streamPos[i * 3 + 1] = Math.random() * 8 - 2;
+      streamPos[i * 3 + 2] = (Math.random() - 0.5) * D * 0.9;
+      streamSpeed[i] = 0.6 + Math.random() * 1.6;
+    }
+    streamGeo.setAttribute('position', new THREE.BufferAttribute(streamPos, 3));
+    const streams = new THREE.Points(streamGeo, new THREE.PointsMaterial({ color: 0x9ff5aa, size: 0.05, transparent: true, opacity: 0.85 }));
+    stack.add(streams);
+
+    // star / dust field
+    const dustGeo = new THREE.BufferGeometry();
+    const dust = new Float32Array(1600 * 3);
+    for (let i = 0; i < 1600; i++) {
+      const r = 14 + Math.random() * 50, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+      dust[i * 3] = r * Math.sin(p) * Math.cos(t);
+      dust[i * 3 + 1] = r * Math.cos(p) * 0.6;
+      dust[i * 3 + 2] = r * Math.sin(p) * Math.sin(t);
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dust, 3));
+    scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x5c6b80, size: 0.06, transparent: true, opacity: 0.7 })));
+
+    // floor grid
+    const floor = new THREE.GridHelper(120, 120, 0x123049, 0x0b1a2a);
+    floor.position.y = -4;
+    scene.add(floor);
+
+    // orbit ring
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(5.6, 0.008, 8, 200),
+      new THREE.MeshBasicMaterial({ color: 0x39b54a, transparent: true, opacity: 0.5 }),
+    );
+    ring.rotation.x = Math.PI / 2;
+    scene.add(ring);
+
+    scene.add(new THREE.AmbientLight(0x6a86a8, 0.5));
+    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    key.position.set(6, 10, 4);
+    scene.add(key);
+
+    // input
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    addEventListener('pointermove', (e) => {
+      mouse.tx = (e.clientX / innerWidth) * 2 - 1;
+      mouse.ty = (e.clientY / innerHeight) * 2 - 1;
+    });
+
+    function resize() {
+      const w = innerWidth, h = innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // pull back on narrow screens so the stack fits
+      camera.userData.dist = w < 700 ? 19 : 14;
+      camera.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    let scrollP = 0, smoothP = 0;
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scrollP = max > 0 ? scrollY / max : 0;
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const clock = new THREE.Clock();
+    const isMobile = innerWidth < 860;
+    let viewShift = 0;
+    function frame() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      smoothP += (scrollP - smoothP) * 0.06;
+      mouse.x += (mouse.tx - mouse.x) * 0.05;
+      mouse.y += (mouse.ty - mouse.y) * 0.05;
+
+      // Explode the stack as you scroll into the layers, then re-assemble at contact.
+      const explode = Math.sin(Math.min(smoothP, 1) * Math.PI);   // 0 → 1 → 0
+      const focus = smoothP * 5;                                    // ~section index
+      slabs.forEach((s, i) => {
+        const spread = s.userData.baseY + (i - 1.5) * explode * 1.9;
+        s.position.y = spread + (reduceMotion ? 0 : Math.sin(t * 0.8 + s.userData.phase) * 0.05);
+        s.rotation.y = (reduceMotion ? 0 : t * 0.06) + i * 0.12 * explode;
+        // highlight the slab for the section in view
+        const active = Math.max(0, 1 - Math.abs(focus - (i + 1)));
+        s.userData.edges.material.opacity = 0.35 + active * 0.65;
+        s.userData.nodes.material.color.setScalar(0.35 + active * 0.65).multiply(GREEN.clone().lerp(BLUE, i / 3));
+      });
+
+      // Keep the stack on the opposite side of the screen from the text panel.
+      // Shifted in screen space (view offset) so it holds while the camera orbits.
+      const side = isMobile ? 0 : [1, 1, -1, 1, -1, 1.2][activeIdx] ?? 0;
+      viewShift += (side * 0.2 - viewShift) * 0.04;
+      camera.setViewOffset(innerWidth, innerHeight, -viewShift * innerWidth, 0, innerWidth, innerHeight);
+
+      // data streams rise
+      if (!reduceMotion) {
+        const a = streamGeo.attributes.position;
+        for (let i = 0; i < streamCount; i++) {
+          a.array[i * 3 + 1] += streamSpeed[i] * dt * 2.4;
+          if (a.array[i * 3 + 1] > 6) a.array[i * 3 + 1] = -3;
+        }
+        a.needsUpdate = true;
+      }
+      streams.material.opacity = 0.25 + explode * 0.75;
+
+      ring.rotation.z = t * 0.1;
+      ring.scale.setScalar(1 + explode * 0.25);
+
+      // camera orbits as you scroll, with mouse parallax
+      const dist = camera.userData.dist;
+      const ang = 0.6 + smoothP * Math.PI * 1.1 + mouse.x * 0.15;
+      camera.position.set(Math.sin(ang) * dist, 4.2 - smoothP * 2.4 + mouse.y * -0.8, Math.cos(ang) * dist);
+      camera.lookAt(0, 0.2, 0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+    frame();
+  }
+</script>
+</body>
+</html>

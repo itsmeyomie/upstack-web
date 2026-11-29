@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><base href="/smartstock/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartStock POS flyer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+:root{--lime:#4ade80;--brand:#16a34a;--bg:#08162b;--panel:#0d2040;--line:rgba(255,255,255,.12);--txt:#f4f7f0;--mut:#a3ae9f;--display:'Bebas Neue','Anton',Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box;margin:0}html,body{background:#1f2a40}
+body{font:400 13px/1.55 'Poppins',system-ui,sans-serif;color:var(--txt);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.5px;text-transform:uppercase;line-height:.98}
+.page{width:210mm;height:297mm;margin:10mm auto;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;padding:9mm 13mm 0}
+.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px 380px at 80% 20%,rgba(22,163,74,.2),transparent 62%),radial-gradient(520px 330px at 0% 100%,rgba(22,163,74,.22),transparent 65%)}
+.page>*{position:relative}
+.logo{display:flex;align-items:center;gap:9px;font:400 26px/1 var(--display);letter-spacing:1px;text-transform:uppercase}.logo img{border-radius:8px}.logo b{color:var(--lime);font-weight:400}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:4mm;align-items:center;height:88mm;margin-top:2mm}
+h1{font-size:70px}h1 em{font-style:normal;color:var(--lime)}
+.lead{color:var(--mut);font-size:14px;margin-top:5mm;max-width:88mm}
+.chips{display:flex;gap:7px;margin-top:5mm;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:11.5px;color:#d6dcd1}.chip b{color:var(--lime);font-weight:500}
+.ph{position:absolute;width:172px;height:300px;border-radius:32px;background:#0b1f3a;border:6px solid #1c2c4a;box-shadow:0 26px 60px rgba(0,0,0,.7),0 0 0 1px #000;overflow:hidden}
+.ph:before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:60px;height:16px;border-radius:99px;background:#000;z-index:3}
+.phones{position:relative;height:100%}.ph.a{left:3mm;top:1mm;transform:rotate(-7deg);z-index:2}.ph.b{left:33mm;top:6mm;transform:rotate(7deg)}
+.scr{padding:30px 10px 10px;font-size:8.5px;height:100%;background:#08162b;position:relative}
+.st{display:flex;justify-content:space-between;color:var(--mut);font-size:7.5px;margin-bottom:6px}.hi{color:var(--mut);font-size:8px}.nm{font-weight:600;font-size:11px;margin-bottom:7px}
+.hl{background:var(--brand);color:#fff;border-radius:12px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.hl small{display:block;font-size:7.5px;opacity:.75}.hl .big{font:400 23px/1 var(--display);letter-spacing:.5px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}.tile{background:#12305a;border:1px solid var(--line);border-radius:9px;padding:6px 7px}.tile small{color:var(--mut);font-size:7.5px}.tile div{font-weight:600;font-size:10px}
+.sec{display:flex;justify-content:space-between;color:var(--mut);font-size:8px;margin:6px 0 4px}.sec b{color:#fff;font-size:8.5px}
+.row{display:flex;align-items:center;gap:6px;background:#0f2a50;border:1px solid var(--line);border-radius:9px;padding:6px 7px;margin-bottom:5px}
+.av{width:18px;height:18px;border-radius:50%;background:#14325c;color:var(--lime);display:grid;place-items:center;font-weight:600;font-size:8px;flex:none}
+.row .g{flex:1;min-width:0}.row .g div{font-weight:500;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .g small{color:var(--mut);font-size:7.5px}.amt{font-weight:600;font-size:8.5px;color:var(--lime)}
+.chg{position:absolute;left:10px;right:10px;bottom:12px;background:var(--brand);color:#fff;border-radius:11px;text-align:center;padding:9px;font:400 15px/1 var(--display);letter-spacing:.6px;text-transform:uppercase}
+.q{display:flex;gap:4px;align-items:center}.q span{width:12px;height:12px;border-radius:4px;background:#14325c;color:var(--lime);display:grid;place-items:center;font-size:9px}
+
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;padding:3.5mm 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nums b{display:block;font:400 42px/1 var(--display);color:var(--lime)}.nums h3{font-size:19px;margin:3px 0 2px;letter-spacing:.8px}.nums p{color:var(--mut);font-size:11px;line-height:1.35}
+.feat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3mm;margin-top:4.5mm}
+.fc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3mm 3.5mm}.fc small{font:400 13px/1 var(--display);color:var(--lime);letter-spacing:1px}.fc h3{font-size:21px;margin:7px 0 3px}.fc p{color:var(--mut);font-size:10.8px;line-height:1.45}
+.ph2{display:flex;justify-content:space-between;align-items:flex-end;margin:4.5mm 0 2.5mm}.ph2 h2{font-size:34px}.ph2 h2 em{font-style:normal;color:var(--lime)}.ph2 span{color:var(--mut);font-size:11px}
+.price{display:grid;grid-template-columns:repeat(6,1fr);gap:2mm}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2.6mm;text-align:left}.pc.t{border-color:var(--lime);background:linear-gradient(180deg,rgba(22,163,74,.14),var(--panel))}
+.pc small{color:var(--lime);font-size:9px;letter-spacing:1px;text-transform:uppercase;display:block;height:12px}.pc h3{font-size:17px;margin:3px 0 0}.pc b{display:block;font:400 21px/1 var(--display);margin:6px 0 1px}.pc span{color:var(--mut);font-size:10.5px}
+.foot{margin:auto -13mm 0;padding:4.5mm 13mm 4mm;display:flex;align-items:center;gap:7mm;background:linear-gradient(120deg,#0b1f3a,#14325c);border-top:1px solid rgba(22,163,74,.5)}
+#qr{width:32mm;height:32mm;background:#fff;padding:2.2mm;border-radius:10px;flex:none;display:grid;place-items:center;font-size:9px;color:#b91c1c;text-align:center}
+#qr img,#qr canvas{width:100%!important;height:100%!important}
+.foot h2{font-size:38px}.foot h2 em{font-style:normal;color:var(--lime)}.foot p{color:var(--mut);margin-top:2mm;font-size:12px}
+.no{font:400 32px/1 var(--display);color:var(--lime);letter-spacing:1px;margin-top:3mm}.co{color:var(--mut);font-size:10px;margin-top:1.5mm}
+.bar{position:fixed;top:8px;right:8px;z-index:9;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font-size:13px}.bar button{margin-left:8px;border:0;background:#16a34a;color:#fff;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer}
+@media print{html,body{background:var(--bg)}.page{margin:0}.bar{display:none}}
+.embed .bar{display:none}.embed .page{margin:0}.embed,.embed body{background:#08162b}
+</style></head><body>
+<script>if(location.search.includes("embed")||window.self!==window.top)document.documentElement.classList.add("embed")</script>
+<div class="bar">Print on A4, margins none, background graphics on<button onclick="print()">Print</button></div>
+<div class="page"><div class="glow"></div>
+  <div class="logo"><img src="logo.png" width="34" height="34" alt=""><span>Smart<b>Stock</b></span></div>
+  <div class="hero">
+    <div><h1>Run your shop <em>every day</em></h1>
+      <p class="lead">Stock, sales, credit and profit in one Android app. Works without internet, built for shops in Kenya.</p>
+      <div class="chips"><span class="chip"><b><span data-trial>7</span> days</b> free trial</span><span class="chip"><b>No</b> card needed</span><span class="chip"><b>KES</b> made for Kenya</span></div></div>
+    <div class="phones" aria-hidden="true">
+      <div class="ph b"><div class="scr">
+        <div class="st"><span>9:41</span><span>Point of Sale</span></div><div class="nm">New sale</div>
+        <div class="row"><div class="av">U</div><div class="g"><div>Unga Jogoo 2kg</div><small>KES 190</small></div><div class="q"><span>-</span>2<span>+</span></div></div>
+        <div class="row"><div class="av">S</div><div class="g"><div>Sugar 1kg</div><small>KES 170</small></div><div class="q"><span>-</span>1<span>+</span></div></div>
+        <div class="row"><div class="av">M</div><div class="g"><div>Maziwa</div><small>KES 65</small></div><div class="q"><span>-</span>4<span>+</span></div></div>
+        <div class="row"><div class="av">O</div><div class="g"><div>Cooking oil 1L</div><small>KES 310</small></div><div class="q"><span>-</span>1<span>+</span></div></div>
+        <div class="chg">Charge KES 1,120</div></div></div>
+      <div class="ph a"><div class="scr">
+        <div class="st"><span>9:41</span><span>&#9679;&#9679;&#9679;</span></div><div class="hi">Welcome back</div><div class="nm">Mama Mboga Shop</div>
+        <div class="hl"><div><small>Sales today</small><div class="big">KES 18,450</div></div><div style="font-weight:600">+12%</div></div>
+        <div class="tiles"><div class="tile"><small>Profit today</small><div>KES 4,120</div></div><div class="tile"><small>Low stock</small><div>6 items</div></div></div>
+        <div class="sec"><b>Owed to you</b><span>See all</span></div>
+        <div class="row"><div class="av">J</div><div class="g"><div>Jane W.</div><small>3 days</small></div><div class="amt">KES 2,300</div></div>
+        <div class="row"><div class="av">P</div><div class="g"><div>Peter K.</div><small>6 days</small></div><div class="amt">KES 4,800</div></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="nums">
+    <div><b>100%</b><h3>Works offline</h3><p>Sell, add stock and record credit with no internet.</p></div>
+    <div><b>4</b><h3>Staff roles</h3><p>Owner, manager, cashier and stock controller.</p></div>
+    <div><b>14</b><h3>Cloud backups</h3><p>Encrypted backups kept safe for your shop.</p></div>
+  </div>
+  <div class="feat">
+    <div class="fc"><small>01</small><h3>Know your stock</h3><p>See what is low and what is not moving.</p></div>
+    <div class="fc"><small>02</small><h3>Fast till</h3><p>Cash, M-Pesa or credit, with receipts.</p></div>
+    <div class="fc"><small>03</small><h3>Who owes you</h3><p>Credit sales and repayments tracked.</p></div>
+    <div class="fc"><small>04</small><h3>See your profit</h3><p>Daily and monthly reports, best sellers.</p></div>
+    <div class="fc"><small>05</small><h3>Your team</h3><p>Own logins with limited access.</p></div>
+    <div class="fc"><small>06</small><h3>Never lose data</h3><p>Lose your phone, restore everything.</p></div>
+  </div>
+  <div class="ph2"><h2>Simple <em>pricing</em></h2><span>Try it free, then pay only for the time you need</span></div>
+  <div class="price">
+    <div class="pc t"><small>Start here</small><h3>Free trial</h3><b>KES 0</b><span><span data-trial>7</span> days</span></div>
+    <div class="pc"><small>&nbsp;</small><h3>Monthly</h3><b data-price="MONTHLY"></b><span>per month</span></div>
+    <div class="pc"><small>&nbsp;</small><h3>Quarterly</h3><b data-price="QUARTERLY"></b><span>3 months</span></div>
+    <div class="pc"><small>&nbsp;</small><h3>6 months</h3><b data-price="SEMIANNUAL"></b><span>6 months</span></div>
+    <div class="pc"><small>Best value</small><h3>Yearly</h3><b data-price="YEARLY"></b><span>12 months</span></div>
+    <div class="pc t"><small>Pay once</small><h3>Lifetime</h3><b data-price="LIFETIME"></b><span>use forever</span></div>
+  </div>
+  <div class="foot"><div id="qr"></div><div><h2>Scan for your <em>free demo</em></h2><p>Message us on WhatsApp and we will set up your shop today.</p><div class="no" id="no"></div><div class="co" id="co"></div></div></div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const S = window.SS;
+document.getElementById('co').textContent = S.company + '  |  SmartStock POS';
+document.querySelectorAll('[data-trial]').forEach(e => e.textContent = S.trialDays);
+document.querySelectorAll('[data-price]').forEach(e => e.textContent = S.price(e.dataset.price));
+document.getElementById('no').textContent = S.phoneDisplay || (S.whatsapp ? '+' + S.whatsapp : '');
+const target = S.whatsapp ? S.wa() : S.siteUrl, box = document.getElementById('qr');
+if (target && window.QRCode) new QRCode(box, { text: target, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M });
+else box.textContent = 'Add your WhatsApp number in config.js to show the QR code';
+</script></body></html>

@@ -1,0 +1,14 @@
+@if (!isAdminRoute()) {
+  <app-stack-scene />
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <app-navbar />
+}
+
+<main id="main-content" [class.main--admin]="isAdminRoute()" [class.main--3d]="!isAdminRoute()">
+  <router-outlet />
+</main>
+
+@if (!isAdminRoute()) {
+  <app-footer />
+  <app-whatsapp-float />
+}

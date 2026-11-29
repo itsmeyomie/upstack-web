@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.upstack.co.ke/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.upstack.co.ke/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://www.upstack.co.ke/terms</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url><loc>https://www.upstack.co.ke/services/ai-solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/cloud-solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/server-install-config-maintenance</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/cctv-install-config-maintenance</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/biometric-solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/ip-phones-install-config-maintenance</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/it-equipment-sourcing</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/gaming-it-support-24-7</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/website-design-development</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/custom-software-systems-development</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/android-mobile-app-development</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/web-app-development</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/erp-solutions-implementation</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/agritech-solutions</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/data-analysis</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/erp-migration</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/data-reporting</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.upstack.co.ke/services/training</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>

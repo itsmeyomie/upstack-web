@@ -1,0 +1,52 @@
+# Build the Angular site and upload it to HostAfrica (cPanel) on every push to main.
+#
+# One-time setup in GitHub → repo → Settings → Secrets and variables → Actions → New repository secret:
+#   FTP_SERVER     e.g. ftp.upstack.co.ke  (or the server hostname from cPanel → FTP Accounts)
+#   FTP_USERNAME   the cPanel FTP account, e.g. deploy@upstack.co.ke
+#   FTP_PASSWORD   that FTP account's password
+# Optional repository variable (Settings → Secrets and variables → Actions → Variables):
+#   FTP_SERVER_DIR folder on the server to publish into; defaults to public_html/
+
+name: Deploy to HostAfrica
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # also allows a manual "Run workflow" button in the Actions tab
+
+concurrency:
+  group: deploy-hostafrica
+  cancel-in-progress: false # never cut an upload off halfway
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npx ng test --watch=false
+
+      - name: Build production site
+        run: npm run build
+
+      - name: Upload to HostAfrica over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/upstack/browser/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          # Only changed files are uploaded after the first run (tracked in .ftp-deploy-sync-state.json on the server).

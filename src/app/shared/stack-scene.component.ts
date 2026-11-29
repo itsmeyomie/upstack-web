@@ -271,14 +271,64 @@ export class StackSceneComponent implements AfterViewInit, OnDestroy {
     pad.add(exhaust);
     let exNext = 0;
 
+    // Afterburner trail for the show flight: particles left behind in pad space.
+    const TRAIL = 4500;
+    const trGeo = new THREE.BufferGeometry();
+    const trPos = new Float32Array(TRAIL * 3);
+    const trCol = new Float32Array(TRAIL * 3);
+    const trLife = new Float32Array(TRAIL);
+    const trHeat = new Float32Array(TRAIL); // 1 = afterburner (brighter, lingers longer)
+    trGeo.setAttribute('position', new THREE.BufferAttribute(trPos, 3));
+    trGeo.setAttribute('color', new THREE.BufferAttribute(trCol, 3));
+    const trail = new THREE.Points(trGeo, new THREE.PointsMaterial({
+      size: 0.2, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    trail.frustumCulled = false;
+    pad.add(trail);
+    let trNext = 0;
+    const nozzleLocal = new THREE.Vector3(0, 0.3, 0);
+    const nozzle = new THREE.Vector3();
+    const prevNozzle = new THREE.Vector3();
+    const emitTrail = (from: import('three').Vector3, to: import('three').Vector3, heat: number) => {
+      const steps = Math.min(25, Math.ceil(from.distanceTo(to) / 0.05));
+      for (let n = 1; n <= steps; n++) {
+        const i = trNext;
+        trNext = (trNext + 1) % TRAIL;
+        const f = n / steps;
+        trPos[i * 3] = from.x + (to.x - from.x) * f + (Math.random() - 0.5) * 0.06;
+        trPos[i * 3 + 1] = from.y + (to.y - from.y) * f + (Math.random() - 0.5) * 0.06;
+        trPos[i * 3 + 2] = from.z + (to.z - from.z) * f + (Math.random() - 0.5) * 0.06;
+        trLife[i] = 1;
+        trHeat[i] = heat;
+      }
+    };
+
+    // Show flight, every so often once the rocket has been parked a while:
+    // lift off, circle the whole stack, then burn hard into space and come back to land.
+    const SHOW_AFTER = 12;     // seconds parked before the show starts
+    type ShowPhase = 'ascend' | 'orbit' | 'escape' | 'away' | null;
+    const UP = new THREE.Vector3(0, 1, 0);
+    const prevPos = new THREE.Vector3();
+    const travel = new THREE.Vector3();
+    const lastDir = new THREE.Vector3(0, 1, 0);
+    const escFrom = new THREE.Vector3();
+    const escDir = new THREE.Vector3();
+    const faceQ = new THREE.Quaternion();
+    const outerBlue = new THREE.Color(0x39d3ff);
+    const burnGreen = new THREE.Color(0x39ff6a);
+
     // Flight state. Altitude is the height of the feet above the pad.
     const fl = {
       alt: reduceMotion ? 0 : 15,
       vel: reduceMotion ? 0 : -6,
       legs: reduceMotion ? 1 : 0,
       throttle: 0,
+      burner: 0,   // 0..1 afterburner glow during the escape burn
       shock: -1,   // seconds since touchdown, -1 = none
       flash: 0,    // deck flash on touchdown
+      idle: 0,     // seconds parked on the pad
+      show: null as ShowPhase,
+      showT: 0,
     };
 
     // ---- rising data streams ----
@@ -397,6 +447,8 @@ export class StackSceneComponent implements AfterViewInit, OnDestroy {
         angle = 0.9;
       }
       if (narrow) { side = 0; dim = Math.min(dim, atTop ? 0.75 : 0.32); }
+      // Let the show flight be seen wherever the visitor is on the page.
+      if (fl.show && fl.show !== 'away') dim = Math.max(dim, 0.8);
 
       s.explode = ease(s.explode, explode, 0.05);
       s.side = ease(s.side, side, 0.04);
@@ -444,7 +496,75 @@ export class StackSceneComponent implements AfterViewInit, OnDestroy {
       // Lift off in the homepage launch section; land again when the visitor scrolls back up.
       const launch = mode === 'home' && this.scene.launch() && !reduceMotion;
       let throttleTarget = 0;
-      if (launch) {
+      let burnerTarget = 0;
+
+      // Parked long enough? Start the show flight.
+      if (!fl.show && fl.alt === 0 && !launch && mode !== 'lost' && !reduceMotion) {
+        fl.idle += dt;
+        if (fl.idle > SHOW_AFTER) {
+          fl.show = 'ascend';
+          fl.showT = 0;
+          fl.idle = 0;
+        }
+      } else if (!fl.show) {
+        fl.idle = 0;
+      }
+
+      if (fl.show) {
+        fl.showT += dt;
+        const T = fl.showT;
+        const pos = rocket.position;
+        prevPos.copy(pos);
+        if (fl.show === 'ascend') {
+          // straight up off the pad, gaining speed
+          const k = Math.min(T / 1.6, 1);
+          pos.set(0, 1.6 * k * k, 0);
+          throttleTarget = 1;
+          if (k >= 1) { fl.show = 'orbit'; fl.showT = 0; }
+        } else if (fl.show === 'orbit') {
+          // spiral out and circle the whole stack one and a quarter times, climbing
+          const k = Math.min(T / 7.5, 1);
+          const a = k * Math.PI * 2.5;
+          const r0 = Math.min(T / 1.8, 1);
+          const out = r0 * r0 * (3 - 2 * r0);
+          const r = 7 * out;
+          // stays low enough to circle the stack in view: dips as it swings out, then climbs
+          pos.set(Math.sin(a) * r, 1.6 - 0.9 * out + Math.sin(a * 0.8) * 0.8 + k * 1.4, Math.cos(a) * r);
+          throttleTarget = 0.85;
+          if (k >= 1) {
+            fl.show = 'escape';
+            fl.showT = 0;
+            escFrom.copy(pos);
+            escDir.copy(lastDir).setY(0).normalize().add(new THREE.Vector3(0, 1.1, 0)).normalize();
+          }
+        } else if (fl.show === 'escape') {
+          // afterburner: hard acceleration away into space
+          const d = 3 * T + 0.5 * 80 * T * T;
+          pos.copy(escFrom).addScaledVector(escDir, d);
+          throttleTarget = 1;
+          burnerTarget = 1;
+          if (T > 2.6) { fl.show = 'away'; fl.showT = 0; rocket.visible = false; }
+        } else if (T > 6) {
+          // 'away': after a pause, come back in from above and land on the pad
+          fl.show = null;
+          rocket.visible = true;
+          rocket.quaternion.identity();
+          lastDir.set(0, 1, 0);
+          fl.alt = 15;
+          fl.vel = -6;
+        }
+
+        if (fl.show) {
+          fl.alt = pos.y;
+          // point the nose along the direction of travel
+          travel.subVectors(pos, prevPos);
+          if (travel.lengthSq() > 1e-8) lastDir.copy(travel).normalize();
+          if (fl.show !== 'ascend') {
+            faceQ.setFromUnitVectors(UP, lastDir);
+            rocket.quaternion.slerp(faceQ, Math.min(1, dt * 6));
+          }
+        }
+      } else if (launch) {
         fl.vel = Math.min(fl.vel + 5 * dt, 16);
         fl.alt = Math.min(fl.alt + fl.vel * dt, 40);
         throttleTarget = 1;
@@ -464,23 +584,54 @@ export class StackSceneComponent implements AfterViewInit, OnDestroy {
         fl.vel = 0;
       }
       fl.throttle = ease(fl.throttle, throttleTarget, Math.min(1, dt * 8));
-      const legsOut = fl.alt < 3.5 && !(launch && fl.alt > 1.2);
+      fl.burner = ease(fl.burner, burnerTarget, Math.min(1, dt * 5));
+      const climbing = launch || fl.show !== null;
+      const legsOut = fl.alt < 3.5 && !(climbing && fl.alt > 1.2);
       fl.legs = ease(fl.legs, legsOut ? 1 : 0, Math.min(1, dt * 2.6));
 
-      rocket.position.y = fl.alt;
-      rocket.rotation.z = (reduceMotion ? 0 : Math.sin(t * 3.1) * 0.015 * fl.throttle) + s.chaos * 0.55;
-      rocket.rotation.x = reduceMotion ? 0 : Math.sin(t * 2.3) * 0.012 * fl.throttle;
+      if (!fl.show) {
+        rocket.position.set(0, fl.alt, 0);
+        rocket.rotation.set(
+          reduceMotion ? 0 : Math.sin(t * 2.3) * 0.012 * fl.throttle,
+          0,
+          (reduceMotion ? 0 : Math.sin(t * 3.1) * 0.015 * fl.throttle) + s.chaos * 0.55,
+        );
+      }
       const legAngle = LEG_IN + (LEG_OUT - LEG_IN) * fl.legs;
       for (const h of legHinges) h.rotation.x = -legAngle;
       (beacon.material as import('three').MeshBasicMaterial).color.setHex(Math.sin(t * 4) > 0.3 ? 0xff4d4d : 0x2a0a0a);
 
       const flick = reduceMotion ? 1 : 0.85 + Math.random() * 0.3;
-      plume.visible = fl.throttle > 0.02;
-      plume.scale.set(0.8 + fl.throttle * 0.3, fl.throttle * flick, 0.8 + fl.throttle * 0.3);
-      engineLight.intensity = fl.throttle * 9 * flick;
+      plume.visible = fl.throttle > 0.02 && rocket.visible;
+      // the afterburner stretches the flame and turns it green
+      plume.scale.set(
+        0.8 + fl.throttle * 0.3 + fl.burner * 0.5,
+        fl.throttle * flick * (1 + fl.burner * 2.4),
+        0.8 + fl.throttle * 0.3 + fl.burner * 0.5,
+      );
+      (outer.material as import('three').MeshBasicMaterial).color.copy(outerBlue).lerp(burnGreen, fl.burner);
+      engineLight.intensity = fl.throttle * 9 * flick * (1 + fl.burner * 1.5);
+
+      // afterburner trail behind the rocket during the show flight
+      nozzle.copy(nozzleLocal).applyQuaternion(rocket.quaternion).add(rocket.position);
+      if (fl.show && fl.show !== 'away' && fl.show !== 'ascend') emitTrail(prevNozzle, nozzle, fl.burner);
+      prevNozzle.copy(nozzle);
+      for (let i = 0; i < TRAIL; i++) {
+        if (trLife[i] <= 0) continue;
+        trLife[i] -= dt * (trHeat[i] > 0.5 ? 0.38 : 0.75);
+        const l = Math.max(0, trLife[i]);
+        const hot = trHeat[i];
+        // white-green near the nozzle, fading to deep green
+        trCol[i * 3] = (0.2 + 0.5 * l * l + hot * 0.2) * l;
+        trCol[i * 3 + 1] = (0.75 + 0.25 * l) * l * (1 + hot * 0.3);
+        trCol[i * 3 + 2] = (0.3 + 0.35 * l * l) * l;
+      }
+      trGeo.attributes['position'].needsUpdate = true;
+      trGeo.attributes['color'].needsUpdate = true;
 
       // exhaust: emit from the nozzle, fall, then spread across the deck
-      const emit = Math.floor(fl.throttle * 220 * dt + Math.random());
+      const nearPad = !fl.show || fl.show === 'ascend';
+      const emit = nearPad ? Math.floor(fl.throttle * 220 * dt + Math.random()) : 0;
       for (let n = 0; n < emit; n++) {
         const i = exNext;
         exNext = (exNext + 1) % EXH;

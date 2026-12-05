@@ -46,6 +46,8 @@ export class App {
     } else if (service) {
       const layer = getLayerForSlug(decodeURIComponent(service[1]));
       this.scene.set(layer ? 'service' : 'lost', layer?.index ?? -1);
+    } else if (path === '/salon-hub') {
+      this.scene.set('service', 2); // an app we build: light up the Software layer
     } else if (path === '/privacy' || path === '/terms') {
       this.scene.set('page');
     } else {

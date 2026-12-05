@@ -15,6 +15,11 @@ export const routes: Routes = [
     title: 'Service — Upstack Kenya Limited',
   },
   {
+    path: 'salon-hub',
+    loadComponent: () => import('./pages/salon-hub.component').then((m) => m.SalonHubComponent),
+    title: 'Salon Hub — salon management app by Upstack Kenya',
+  },
+  {
     path: 'privacy',
     loadComponent: () => import('./pages/privacy.component').then((m) => m.PrivacyComponent),
     title: 'Privacy Policy — Upstack Kenya Limited',

@@ -11,11 +11,12 @@ import { COMPANY } from '../shared/site-data';
     <header class="nav" [class.nav--scrolled]="scrolled() || isInnerPage()">
       <div class="nav__inner">
         <a class="brand" routerLink="/" (click)="close()" [attr.aria-label]="company.name + ' — Home'">
-          <b>Up</b>stack<span class="brand__tag">Kenya Ltd</span>
+          <span class="brand__logo"><img src="/images/logo-mark.png" alt="" width="60" height="42" /></span>
+          <span class="brand__word"><b>Up</b>stack<span class="brand__tag">Kenya Ltd</span></span>
         </a>
 
         <nav id="main-nav" class="nav__links" [class.is-open]="open()" aria-label="Main navigation">
-          @for (link of links; track link.fragment; let i = $index) {
+          @for (link of links; track link.label; let i = $index) {
             <a [routerLink]="link.path" [fragment]="link.fragment" (click)="close()">
               <span class="nav__idx">0{{ i }}</span>{{ link.label }}
             </a>
@@ -48,6 +49,11 @@ import { COMPANY } from '../shared/site-data';
 
     .brand { font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: -.03em; color: var(--ink);
       display: inline-flex; align-items: baseline; gap: 0; flex-shrink: 0; }
+    .brand { gap: 12px; align-items: center !important; }
+    .brand__logo { display: inline-flex; background: #fff; padding: 3px 6px; line-height: 0;
+      box-shadow: 0 0 0 1px rgba(57,181,74,.5), 0 0 18px rgba(57,181,74,.25); }
+    .brand__logo img { height: 30px; width: auto; }
+    .brand__word { display: inline-flex; align-items: baseline; }
     .brand b { color: var(--acc); font-weight: 700; }
     .brand__tag { margin-left: 10px; font-family: var(--mono); font-size: .62rem; font-weight: 400; letter-spacing: .14em;
       text-transform: uppercase; color: var(--muted); }
@@ -91,6 +97,7 @@ export class NavbarComponent {
     { label: 'About', path: '/', fragment: 'about' },
     { label: 'Why Us', path: '/', fragment: 'why' },
     { label: 'Clients', path: '/', fragment: 'clients' },
+    { label: 'Salon Hub', path: '/salon-hub', fragment: undefined },
   ];
 
   constructor() {

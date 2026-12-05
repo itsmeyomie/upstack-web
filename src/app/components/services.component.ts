@@ -43,6 +43,34 @@ import { Service, getServiceBySlug } from '../shared/site-data';
             </div>
           </div>
         }
+
+        <div class="band" id="apps" appReveal>
+          <header class="band__head">
+            <span class="band__no">++</span>
+            <div>
+              <h3>Our apps</h3>
+              <p>Ready-made apps we build and run for Kenyan businesses. Try the demos.</p>
+            </div>
+          </header>
+          <div class="band__grid">
+            <a class="card panel" routerLink="/salon-hub">
+              <div class="card__media"><img src="/salonhub/poster.jpg" alt="Salon Hub app" loading="lazy" /></div>
+              <div class="card__body">
+                <span class="card__tag"><app-icon name="mobile" [size]="14" /> Salon management</span>
+                <h4>Salon Hub</h4>
+                <span class="card__go">Open <app-icon name="arrow" [size]="14" /></span>
+              </div>
+            </a>
+            <a class="card panel" href="/smartstock/">
+              <div class="card__media"><img src="/smartstock/media/demo-poster.jpg" alt="SmartStock POS app" loading="lazy" /></div>
+              <div class="card__body">
+                <span class="card__tag"><app-icon name="equipment" [size]="14" /> Shop point of sale</span>
+                <h4>SmartStock POS</h4>
+                <span class="card__go">Open <app-icon name="arrow" [size]="14" /></span>
+              </div>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   `,

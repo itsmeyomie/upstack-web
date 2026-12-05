@@ -11,7 +11,9 @@ import { COMPANY, SERVICES, Service } from '../shared/site-data';
     <footer class="footer">
       <div class="footer__top">
         <div class="footer__brand">
-          <a class="brand" routerLink="/" aria-label="Upstack Kenya Limited — Home"><b>Up</b>stack</a>
+          <a class="brand" routerLink="/" aria-label="Upstack Kenya Limited — Home">
+            <img src="/images/logo-full.png" alt="Upstack Kenya Limited logo" width="210" height="150" loading="lazy" />
+          </a>
           <p>
             Servers, security, software and AI for businesses in Kenya, from one team in
             {{ company.location }}.
@@ -19,6 +21,9 @@ import { COMPANY, SERVICES, Service } from '../shared/site-data';
           <a class="footer__wa" [href]="company.whatsappHref" target="_blank" rel="noopener noreferrer">
             WhatsApp {{ company.whatsappDisplay }} →
           </a>
+          <p class="footer__apps">
+            Our apps: <a routerLink="/salon-hub">Salon Hub</a> · <a href="/smartstock/">SmartStock POS</a>
+          </p>
         </div>
 
         @for (l of layers; track l.index) {
@@ -51,8 +56,11 @@ import { COMPANY, SERVICES, Service } from '../shared/site-data';
       backdrop-filter: blur(10px); color: var(--muted); }
     .footer__top { max-width: 1440px; margin: 0 auto; padding: 64px clamp(16px, 6vw, 96px) 44px;
       display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 36px; }
-    .brand { font-family: var(--display); font-weight: 700; font-size: 1.6rem; letter-spacing: -.03em; color: var(--ink); }
-    .brand b { color: var(--acc); }
+    .brand { display: inline-flex; background: #fff; padding: 10px 14px; line-height: 0; box-shadow: 0 0 0 1px rgba(57,181,74,.45); }
+    .brand img { height: 92px; width: auto; }
+    .footer__apps { margin-top: 14px; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; }
+    .footer__apps a { color: var(--ink); border-bottom: 1px solid var(--line-2); }
+    .footer__apps a:hover { color: var(--acc); border-color: var(--acc); }
     .footer__brand p { margin: 14px 0 18px; font-size: .92rem; max-width: 34ch; }
     .footer__wa { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: #25d366; }
     .footer__col h4 { font-family: var(--mono); font-size: .7rem; font-weight: 400; letter-spacing: .12em; text-transform: uppercase;

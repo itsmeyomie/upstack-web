@@ -22,7 +22,7 @@ import { COMPANY, SERVICES, Service } from '../shared/site-data';
             WhatsApp {{ company.whatsappDisplay }} →
           </a>
           <p class="footer__apps">
-            Our apps: <a routerLink="/salon-hub">Salon Hub</a> · <a href="/smartstock/">SmartStock POS</a>
+            Our apps: <a routerLink="/salon-hub">Salon Hub</a> · <a routerLink="/smartstock-pos">SmartStock POS</a>
           </p>
         </div>
 

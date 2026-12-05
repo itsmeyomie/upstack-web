@@ -20,6 +20,11 @@ export const routes: Routes = [
     title: 'Salon Hub — salon management app by Upstack Kenya',
   },
   {
+    path: 'smartstock-pos',
+    loadComponent: () => import('./pages/smartstock.component').then((m) => m.SmartStockComponent),
+    title: 'SmartStock POS — run your shop from your phone | Upstack Kenya',
+  },
+  {
     path: 'privacy',
     loadComponent: () => import('./pages/privacy.component').then((m) => m.PrivacyComponent),
     title: 'Privacy Policy — Upstack Kenya Limited',

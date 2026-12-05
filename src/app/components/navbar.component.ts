@@ -70,7 +70,7 @@ import { COMPANY } from '../shared/site-data';
       justify-content: center; border: 1px solid var(--line-2); }
     .nav__backdrop { display: none; }
 
-    @media (max-width: 860px) {
+    @media (max-width: 1180px) {
       .nav__toggle { display: inline-flex; position: relative; z-index: 102; }
       .nav__links { position: fixed; inset: 0; z-index: 101; flex-direction: column; align-items: flex-start; justify-content: center;
         gap: 22px; padding: 90px 28px 40px; background: rgba(4, 7, 13, .96); backdrop-filter: blur(14px);
@@ -98,6 +98,7 @@ export class NavbarComponent {
     { label: 'Why Us', path: '/', fragment: 'why' },
     { label: 'Clients', path: '/', fragment: 'clients' },
     { label: 'Salon Hub', path: '/salon-hub', fragment: undefined },
+    { label: 'SmartStock', path: '/smartstock-pos', fragment: undefined },
   ];
 
   constructor() {
@@ -117,7 +118,7 @@ export class NavbarComponent {
 
   @HostListener('window:resize')
   onResize() {
-    if (typeof window !== 'undefined' && window.innerWidth > 860 && this.open()) {
+    if (typeof window !== 'undefined' && window.innerWidth > 1180 && this.open()) {
       this.close();
     }
   }

@@ -61,7 +61,7 @@ import { Service, getServiceBySlug } from '../shared/site-data';
                 <span class="card__go">Open <app-icon name="arrow" [size]="14" /></span>
               </div>
             </a>
-            <a class="card panel" href="/smartstock/">
+            <a class="card panel" routerLink="/smartstock-pos">
               <div class="card__media"><img src="/smartstock/media/demo-poster.jpg" alt="SmartStock POS app" loading="lazy" /></div>
               <div class="card__body">
                 <span class="card__tag"><app-icon name="equipment" [size]="14" /> Shop point of sale</span>

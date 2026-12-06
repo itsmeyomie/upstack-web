@@ -45,8 +45,22 @@ function db(): PDO
             ]
         );
         $pdo->exec("SET time_zone = '+03:00'");
+        ensure_schema($pdo);
     }
     return $pdo;
+}
+
+/** First run on an empty database: create the tables from schema.sql. */
+function ensure_schema(PDO $pdo): void
+{
+    if ($pdo->query("SHOW TABLES LIKE 'fv\\_users'")->fetchColumn()) {
+        return;
+    }
+    $sql = file_get_contents(__DIR__ . '/../schema.sql') ?: '';
+    $sql = preg_replace('/^--.*$/m', '', $sql);
+    foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) {
+        $pdo->exec($stmt);
+    }
 }
 
 function q(string $sql, array $params = []): PDOStatement

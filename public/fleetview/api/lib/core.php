@@ -54,6 +54,10 @@ function db(): PDO
 function ensure_schema(PDO $pdo): void
 {
     if ($pdo->query("SHOW TABLES LIKE 'fv\\_users'")->fetchColumn()) {
+        // Columns added after the first release.
+        if (!$pdo->query("SHOW COLUMNS FROM fv_companies LIKE 'brand\\_color'")->fetchColumn()) {
+            $pdo->exec('ALTER TABLE fv_companies ADD COLUMN brand_color VARCHAR(7) NULL AFTER requested_at');
+        }
         return;
     }
     $sql = file_get_contents(__DIR__ . '/../schema.sql') ?: '';
@@ -293,6 +297,7 @@ function company_json(array $c): array
         'organization' => [
             'id' => $c['id'],
             'name' => $c['name'],
+            'brandColor' => $c['brand_color'] ?? null,
             'createdAt' => iso($c['created_at']),
         ],
         'subscription' => [
@@ -371,4 +376,20 @@ function collection_rules(): array
         // Notifications are created by the app for other users; each user can only mark their own as read.
         'notifications' => ['create' => [SA, FM, ME, FI, DR, MG, VW], 'update' => [SA, FM, ME, FI, DR, MG, VW]],
     ];
+}
+
+/** A colour like #7b1e2e from the request, or null to go back to the default. */
+function brand_color_field(array $b, ?string $current): ?string
+{
+    if (!array_key_exists('brandColor', $b)) {
+        return $current;
+    }
+    $v = $b['brandColor'];
+    if ($v === null || $v === '') {
+        return null;
+    }
+    if (!is_string($v) || !preg_match('/^#[0-9a-fA-F]{6}$/', $v)) {
+        throw new HttpError(422, 'Colour must look like #1d4ed8.');
+    }
+    return strtolower($v);
 }

@@ -113,9 +113,13 @@ switch (true) {
         break;
 
     case $route === 'PUT company':
+        // Rename the company and/or set its colour (Super Admin).
         $u = require_user();
         require_role($u, [SA]);
-        q('UPDATE fv_companies SET name = ? WHERE id = ?', [str_field(body(), 'name', 160), $u['company_id']]);
+        $c = company_row($u['company_id']);
+        $b = body();
+        $name = array_key_exists('name', $b) ? str_field($b, 'name', 160) : $c['name'];
+        q('UPDATE fv_companies SET name = ?, brand_color = ? WHERE id = ?', [$name, brand_color_field($b, $c['brand_color']), $u['company_id']]);
         json_out(company_json(company_row($u['company_id'])));
         break;
 
@@ -536,12 +540,13 @@ function platform_update_company(string $id): void
 
     q(
         'UPDATE fv_companies SET plan_id = ?, status = ?, trial_ends_at = ?, current_period_end = ?, cancel_at_period_end = ?,
-            suspended = ?, requested_plan = ?, requested_at = ?, notes = ? WHERE id = ?',
+            suspended = ?, requested_plan = ?, requested_at = ?, notes = ?, brand_color = ? WHERE id = ?',
         [
             $plan, $status, $date('trialEndsAt', $c['trial_ends_at']), $date('currentPeriodEnd', $c['current_period_end']),
             $cancel, $suspended,
             $clearRequest ? null : $c['requested_plan'], $clearRequest ? null : $c['requested_at'],
             json_encode($notes, JSON_UNESCAPED_UNICODE),
+            brand_color_field($b, $c['brand_color']),
             $id,
         ]
     );

@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS fv_companies (
   suspended            TINYINT(1)   NOT NULL DEFAULT 0,
   requested_plan       VARCHAR(20)  NULL,                         -- set when the company asks to upgrade
   requested_at         DATETIME     NULL,
+  brand_color          VARCHAR(7)   NULL,                         -- company colour, e.g. #7b1e2e (NULL = FleetView blue)
   notes                LONGTEXT     NULL,                         -- platform admin support notes (JSON array)
   created_at           DATETIME     NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

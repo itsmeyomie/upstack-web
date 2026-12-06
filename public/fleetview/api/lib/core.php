@@ -58,6 +58,9 @@ function ensure_schema(PDO $pdo): void
         if (!$pdo->query("SHOW COLUMNS FROM fv_companies LIKE 'brand\\_color'")->fetchColumn()) {
             $pdo->exec('ALTER TABLE fv_companies ADD COLUMN brand_color VARCHAR(7) NULL AFTER requested_at');
         }
+        if (!$pdo->query("SHOW COLUMNS FROM fv_companies LIKE 'locale'")->fetchColumn()) {
+            $pdo->exec('ALTER TABLE fv_companies ADD COLUMN locale TEXT NULL AFTER brand_color');
+        }
         return;
     }
     $sql = file_get_contents(__DIR__ . '/../schema.sql') ?: '';
@@ -298,6 +301,7 @@ function company_json(array $c): array
             'id' => $c['id'],
             'name' => $c['name'],
             'brandColor' => $c['brand_color'] ?? null,
+            'locale' => locale_out($c['locale'] ?? null),
             'createdAt' => iso($c['created_at']),
         ],
         'subscription' => [
@@ -376,6 +380,57 @@ function collection_rules(): array
         // Notifications are created by the app for other users; each user can only mark their own as read.
         'notifications' => ['create' => [SA, FM, ME, FI, DR, MG, VW], 'update' => [SA, FM, ME, FI, DR, MG, VW]],
     ];
+}
+
+// ---------------------------------------------------------------- locale (keep in step with locale.model.ts)
+
+const LOCALE_DEFAULTS = [
+    'currency' => 'KES',
+    'distanceUnit' => 'km',
+    'volumeUnit' => 'L',
+    'dateFormat' => 'DD/MM/YYYY',
+    'timeZone' => 'Africa/Nairobi',
+];
+
+/** The stored locale merged over the defaults. */
+function locale_out(?string $json): array
+{
+    $saved = $json ? json_decode($json, true) : null;
+    return array_merge(LOCALE_DEFAULTS, is_array($saved) ? array_intersect_key($saved, LOCALE_DEFAULTS) : []);
+}
+
+/**
+ * The locale in the request ($b['locale']), checked and merged over the current one,
+ * as JSON to store. Returns the current value when the request has none.
+ */
+function locale_field(array $b, ?string $current): ?string
+{
+    if (!isset($b['locale']) || !is_array($b['locale'])) {
+        return $current;
+    }
+    $l = array_merge(locale_out($current), array_intersect_key($b['locale'], LOCALE_DEFAULTS));
+    if (!is_string($l['currency']) || !preg_match('/^[A-Z]{3}$/', $l['currency'])) {
+        throw new HttpError(422, 'Currency must be a 3-letter code such as KES or USD.');
+    }
+    if (!in_array($l['distanceUnit'], ['km', 'mi'], true)) {
+        throw new HttpError(422, 'Distance must be km or mi.');
+    }
+    if (!in_array($l['volumeUnit'], ['L', 'galUS', 'galUK'], true)) {
+        throw new HttpError(422, 'Fuel unit must be L, galUS or galUK.');
+    }
+    if (!in_array($l['dateFormat'], ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'D MMM YYYY'], true)) {
+        throw new HttpError(422, 'Unknown date format.');
+    }
+    // Browsers sometimes use older zone names (Asia/Calcutta); PHP accepts those too.
+    try {
+        if (!is_string($l['timeZone']) || strlen($l['timeZone']) > 64) {
+            throw new Exception();
+        }
+        new DateTimeZone($l['timeZone']);
+    } catch (Exception $e) {
+        throw new HttpError(422, 'Unknown time zone.');
+    }
+    return json_encode($l);
 }
 
 /** A colour like #7b1e2e from the request, or null to go back to the default. */

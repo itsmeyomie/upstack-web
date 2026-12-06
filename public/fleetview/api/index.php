@@ -14,7 +14,7 @@
 //   POST /notifications/read-all
 //   POST /users                  add a user (Super Admin)
 //   PUT  /users/{id}             change role / details / active (Super Admin)
-//   PUT  /company                rename the company (Super Admin)
+//   PUT  /company                name, colour, currency/units/dates/time zone (Super Admin)
 //   POST /company/upgrade-request
 //   GET  /platform/companies     platform admin: every company
 //   PUT  /platform/companies/{id}
@@ -113,13 +113,16 @@ switch (true) {
         break;
 
     case $route === 'PUT company':
-        // Rename the company and/or set its colour (Super Admin).
+        // Rename the company, set its colour and/or its currency, units, dates and time zone (Super Admin).
         $u = require_user();
         require_role($u, [SA]);
         $c = company_row($u['company_id']);
         $b = body();
         $name = array_key_exists('name', $b) ? str_field($b, 'name', 160) : $c['name'];
-        q('UPDATE fv_companies SET name = ?, brand_color = ? WHERE id = ?', [$name, brand_color_field($b, $c['brand_color']), $u['company_id']]);
+        q(
+            'UPDATE fv_companies SET name = ?, brand_color = ?, locale = ? WHERE id = ?',
+            [$name, brand_color_field($b, $c['brand_color']), locale_field($b, $c['locale'] ?? null), $u['company_id']]
+        );
         json_out(company_json(company_row($u['company_id'])));
         break;
 
@@ -148,6 +151,8 @@ function register(): void
     $fullName = str_field($b, 'fullName', 160);
     $email = valid_email(str_field($b, 'email'));
     $password = valid_password((string) ($b['password'] ?? ''));
+    // Optional: the browser suggests currency, units, dates and time zone for the user's country.
+    $locale = locale_field($b, null);
 
     if (q('SELECT 1 FROM fv_users WHERE email = ?', [$email])->fetch()) {
         throw new HttpError(409, 'An account with that email already exists.');
@@ -159,9 +164,9 @@ function register(): void
 
     db()->beginTransaction();
     q(
-        "INSERT INTO fv_companies (id, name, plan_id, status, trial_ends_at, created_at)
-         VALUES (?, ?, 'GROWTH', 'TRIALING', DATE_ADD(CURDATE(), INTERVAL ? DAY), NOW())",
-        [$companyId, $company, $trialDays]
+        "INSERT INTO fv_companies (id, name, plan_id, status, trial_ends_at, locale, created_at)
+         VALUES (?, ?, 'GROWTH', 'TRIALING', DATE_ADD(CURDATE(), INTERVAL ? DAY), ?, NOW())",
+        [$companyId, $company, $trialDays, $locale]
     );
     q(
         "INSERT INTO fv_users (id, company_id, email, password_hash, full_name, role, department, active, created_at, updated_at, created_by)

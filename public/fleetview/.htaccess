@@ -1,0 +1,24 @@
+# FleetView web app, served from https://www.upstack.co.ke/fleetview/
+# Copied to /fleetview/.htaccess by `npm run publish:web`.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /fleetview/
+  RewriteRule ^index\.html$ - [L]
+  # The API folder has its own rules.
+  RewriteRule ^api(/|$) - [L]
+  # Every other address that isn't a real file opens the app (it handles its own pages).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /fleetview/index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2?|ico|png|jpg|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "index\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

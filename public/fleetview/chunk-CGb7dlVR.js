@@ -1,0 +1,1 @@
+import{At as VI}from"./chunk-CW8jYFGx.js";function m(n){if(n==null||Number.isNaN(n))return`KSh 0.00`;let t=n<0,i=Math.abs(n).toLocaleString(`en-US`,{minimumFractionDigits:2,maximumFractionDigits:2});return`${t?`-`:``}KSh ${i}`}var e=class n{transform(t){return m(t)}static ɵfac=function(i){return new(i||n)};static ɵpipe=VI({name:`ksh`,type:n,pure:!0})};export{m as n,e as t};

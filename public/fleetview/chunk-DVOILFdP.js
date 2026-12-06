@@ -1,0 +1,1 @@
+import{At as VI}from"./chunk-CW8jYFGx.js";var i=class t{transform(e){return e?e.toLowerCase().replace(/_/g,` `).replace(/\b\w/g,r=>r.toUpperCase()):`—`}static ɵfac=function(r){return new(r||t)};static ɵpipe=VI({name:`enumLabel`,type:t,pure:!0})};export{i as t};

@@ -69,6 +69,17 @@ import { Service, getServiceBySlug } from '../shared/site-data';
                 <span class="card__go">Open <app-icon name="arrow" [size]="14" /></span>
               </div>
             </a>
+            <a class="card panel" href="/fleetview/">
+              <div class="card__media card__media--fleet" aria-hidden="true">
+                <span>FLEET<b>VIEW</b></span>
+                <small>Every part · every km · every shilling</small>
+              </div>
+              <div class="card__body">
+                <span class="card__tag"><app-icon name="chart" [size]="14" /> Fleet management</span>
+                <h4>FleetView</h4>
+                <span class="card__go">Open <app-icon name="arrow" [size]="14" /></span>
+              </div>
+            </a>
           </div>
         </div>
       </div>
@@ -91,6 +102,11 @@ import { Service, getServiceBySlug } from '../shared/site-data';
     .card__media img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) brightness(.85);
       transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .4s; }
     .card:hover .card__media img { transform: scale(1.05); filter: saturate(1) brightness(1); }
+    .card__media--fleet { display: grid; place-content: center; gap: 6px; text-align: center;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 45%, #10b981 100%); }
+    .card__media--fleet span { font-family: var(--mono); font-size: 1.5rem; letter-spacing: .14em; color: #fff; }
+    .card__media--fleet b { font-weight: 700; color: #04070d; }
+    .card__media--fleet small { font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.85); }
     .card__body { padding: 16px 18px 18px; display: grid; gap: 8px; flex: 1; }
     .card__tag { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--acc);
       display: inline-flex; align-items: center; gap: 6px; }

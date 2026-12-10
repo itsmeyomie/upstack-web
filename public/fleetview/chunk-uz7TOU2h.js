@@ -1,1 +1,0 @@
-import{Nt as UI}from"./chunk-BQ4AX4Ra.js";var i=class t{transform(e){return e?e.toLowerCase().replace(/_/g,` `).replace(/\b\w/g,r=>r.toUpperCase()):`—`}static ɵfac=function(r){return new(r||t)};static ɵpipe=UI({name:`enumLabel`,type:t,pure:!0})};export{i as t};

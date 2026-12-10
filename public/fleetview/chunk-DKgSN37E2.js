@@ -1,0 +1,1 @@
+import{Bt as WI}from"./chunk-pwT66qsS.js";import{G as To}from"./chunk-vKOT7Rpa.js";function m(r){return To(r,`KES`)}var i=class r{transform(e){return m(e)}static ɵfac=function(o){return new(o||r)};static ɵpipe=WI({name:`ksh`,type:r,pure:!0})};export{i as t};

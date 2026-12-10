@@ -56,7 +56,18 @@ CREATE TABLE IF NOT EXISTS fv_records (
   created_at DATETIME    NOT NULL,
   updated_at DATETIME    NOT NULL,
   updated_by VARCHAR(40) NOT NULL,
-  PRIMARY KEY (company_id, collection, id)
+  PRIMARY KEY (company_id, collection, id),
+  KEY ix_records_updated (company_id, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Ids of deleted records, so other open apps can drop them too (GET /changes).
+CREATE TABLE IF NOT EXISTS fv_deletions (
+  company_id VARCHAR(40) NOT NULL,
+  collection VARCHAR(40) NOT NULL,
+  id         VARCHAR(80) NOT NULL,
+  deleted_at DATETIME    NOT NULL,
+  PRIMARY KEY (company_id, collection, id),
+  KEY ix_deletions_time (company_id, deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS fv_password_resets (

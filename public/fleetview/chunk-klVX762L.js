@@ -1,0 +1,1 @@
+import{Pn as jo,on as b}from"./chunk-pwT66qsS.js";import{Q as Ye}from"./chunk-vKOT7Rpa.js";function c(){let e=jo(0),n=b(Ye);return Object.assign(()=>e()+n.revision(),{update:e.update.bind(e),set:e.set.bind(e)})}export{c as t};

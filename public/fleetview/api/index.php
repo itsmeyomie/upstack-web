@@ -11,6 +11,9 @@
 //   GET  /data                   every record of the company (the app loads this once after sign-in)
 //   POST /records/{collection}       create a record
 //   PUT  /records/{collection}/{id}  replace a record
+//   DELETE /records/{collection}/{id}
+//   GET  /changes?since=...      what changed since the last call (the app polls this for live updates)
+//   POST /webhooks/{id}/test     send a test ping to one webhook
 //   POST /notifications/read-all
 //   POST /users                  add a user (Super Admin)
 //   PUT  /users/{id}             change role / details / active (Super Admin)
@@ -24,6 +27,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/lib/core.php';
+require __DIR__ . '/lib/live.php';
 
 set_exception_handler(function (Throwable $e): void {
     if ($e instanceof HttpError) {
@@ -90,6 +94,14 @@ switch (true) {
 
     case $route === 'GET data':
         load_data();
+        break;
+
+    case $route === 'GET changes':
+        load_changes();
+        break;
+
+    case $method === 'POST' && ($parts[0] ?? '') === 'webhooks' && count($parts) === 3 && $parts[2] === 'test':
+        test_webhook($parts[1]);
         break;
 
     case $method === 'POST' && ($parts[0] ?? '') === 'records' && count($parts) === 2:
@@ -290,8 +302,8 @@ function load_data(): void
         if (!is_array($doc) || !isset($out[$r['collection']])) {
             continue;
         }
-        // Each person only receives their own notifications.
-        if ($r['collection'] === 'notifications' && ($doc['userId'] ?? null) !== $u['id']) {
+        // Each person only receives their own notifications; webhooks are for managers.
+        if (!can_see($r['collection'], $doc, $u)) {
             continue;
         }
         $out[$r['collection']][] = $doc;
@@ -341,6 +353,14 @@ function save_record(string $collection, ?string $id): void
         }
     }
 
+    $old = $isUpdate ? (json_decode($existing['data'], true) ?: []) : null;
+    $approvalEvent = null;
+    if ($collection === 'approvals') {
+        $approvalEvent = guard_approval($doc, $old, $u);
+    } elseif ($collection === 'webhooks') {
+        guard_webhook($doc);
+    }
+
     $json = json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($isUpdate) {
         q(
@@ -352,6 +372,14 @@ function save_record(string $collection, ?string $id): void
             'INSERT INTO fv_records (company_id, collection, id, data, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, NOW(), NOW(), ?)',
             [$u['company_id'], $collection, $docId, $json, $u['id']]
         );
+    }
+
+    if ($approvalEvent) {
+        notify_approval($approvalEvent, $doc, $u);
+        queue_webhook($u['company_id'], $approvalEvent, $doc);
+    }
+    if (!in_array($collection, ['notifications', 'approvals', 'webhooks', 'webhookDeliveries', 'settings'], true)) {
+        queue_webhook($u['company_id'], $isUpdate ? 'record.updated' : 'record.created', record_event_data($collection, $doc));
     }
     json_out($doc, $isUpdate ? 200 : 201);
 }
@@ -375,6 +403,7 @@ function delete_record(string $collection, string $id): void
     }
 
     $removed = [$collection => [$id]];
+    $deletedDoc = json_decode((string) q('SELECT data FROM fv_records WHERE company_id = ? AND collection = ? AND id = ?', [$u['company_id'], $collection, $id])->fetchColumn(), true) ?: ['id' => $id];
     db()->beginTransaction();
     q('DELETE FROM fv_records WHERE company_id = ? AND collection = ? AND id = ?', [$u['company_id'], $collection, $id]);
     if ($collection === 'vehicles') {
@@ -390,7 +419,15 @@ function delete_record(string $collection, string $id): void
             }
         }
     }
+    foreach ($removed as $c => $ids) {
+        foreach ($ids as $rid) {
+            record_deletion($u['company_id'], $c, (string) $rid);
+        }
+    }
     db()->commit();
+    if (!in_array($collection, ['notifications', 'approvals', 'webhooks', 'webhookDeliveries', 'settings'], true)) {
+        queue_webhook($u['company_id'], 'record.deleted', record_event_data($collection, $deletedDoc) + ['alsoRemoved' => $removed]);
+    }
     json_out(['removed' => $removed]);
 }
 

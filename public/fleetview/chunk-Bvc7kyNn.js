@@ -1,0 +1,1 @@
+import{Bt as WI}from"./chunk-pwT66qsS.js";var i=class t{transform(e){return e?e.toLowerCase().replace(/_/g,` `).replace(/\b\w/g,r=>r.toUpperCase()):`—`}static ɵfac=function(r){return new(r||t)};static ɵpipe=WI({name:`enumLabel`,type:t,pure:!0})};export{i as t};

@@ -51,6 +51,16 @@ function db(): PDO
 }
 
 /** First run on an empty database: create the tables from schema.sql. */
+/** Ids of deleted records, so other open apps can drop them too (GET /changes). */
+const FV_DELETIONS_SQL = 'CREATE TABLE IF NOT EXISTS fv_deletions (
+  company_id VARCHAR(40) NOT NULL,
+  collection VARCHAR(40) NOT NULL,
+  id         VARCHAR(80) NOT NULL,
+  deleted_at DATETIME    NOT NULL,
+  PRIMARY KEY (company_id, collection, id),
+  KEY ix_deletions_time (company_id, deleted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4';
+
 function ensure_schema(PDO $pdo): void
 {
     if ($pdo->query("SHOW TABLES LIKE 'fv\\_users'")->fetchColumn()) {
@@ -60,6 +70,10 @@ function ensure_schema(PDO $pdo): void
         }
         if (!$pdo->query("SHOW COLUMNS FROM fv_companies LIKE 'locale'")->fetchColumn()) {
             $pdo->exec('ALTER TABLE fv_companies ADD COLUMN locale TEXT NULL AFTER brand_color');
+        }
+        if (!$pdo->query("SHOW TABLES LIKE 'fv\\_deletions'")->fetchColumn()) {
+            $pdo->exec(FV_DELETIONS_SQL);
+            $pdo->exec('ALTER TABLE fv_records ADD KEY ix_records_updated (company_id, updated_at)');
         }
         return;
     }
@@ -377,6 +391,11 @@ function collection_rules(): array
         'trainingCourses' => ['create' => [SA, FM], 'update' => [SA, FM]],
         'trainingRecords' => ['create' => [SA, FM], 'update' => [SA, FM]],
         'approvals' => ['create' => [SA, FM, ME, FI, DR], 'update' => [SA, FM, FI]],
+        // Company settings such as the approval rules (one record per setting).
+        'settings' => ['create' => [SA, FM], 'update' => [SA, FM]],
+        // Outgoing webhooks; the server writes the delivery log itself.
+        'webhooks' => ['create' => [SA, FM], 'update' => [SA, FM]],
+        'webhookDeliveries' => ['create' => [], 'update' => []],
         // Notifications are created by the app for other users; each user can only mark their own as read.
         'notifications' => ['create' => [SA, FM, ME, FI, DR, MG, VW], 'update' => [SA, FM, ME, FI, DR, MG, VW]],
     ];

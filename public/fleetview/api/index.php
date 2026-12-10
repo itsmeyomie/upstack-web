@@ -100,6 +100,10 @@ switch (true) {
         save_record($parts[1], $parts[2]);
         break;
 
+    case $method === 'DELETE' && ($parts[0] ?? '') === 'records' && count($parts) === 3:
+        delete_record($parts[1], $parts[2]);
+        break;
+
     case $route === 'POST notifications/read-all':
         read_all_notifications();
         break;
@@ -350,6 +354,44 @@ function save_record(string $collection, ?string $id): void
         );
     }
     json_out($doc, $isUpdate ? 200 : 201);
+}
+
+/**
+ * Deletes a record. Deleting a vehicle also deletes every record that belongs to it
+ * (fuel, mileage, trips, services, repairs, tyres, insurance, expenses, documents …).
+ * Replies with the ids removed per collection so the app can drop them too.
+ */
+function delete_record(string $collection, string $id): void
+{
+    $u = require_user();
+    $rules = collection_rules();
+    if (!isset($rules[$collection]) || $collection === 'notifications') {
+        throw new HttpError(404, 'Unknown collection.');
+    }
+    require_role($u, delete_roles($collection));
+    $found = q('SELECT 1 FROM fv_records WHERE company_id = ? AND collection = ? AND id = ?', [$u['company_id'], $collection, $id])->fetch();
+    if (!$found) {
+        throw new HttpError(404, 'That record no longer exists.');
+    }
+
+    $removed = [$collection => [$id]];
+    db()->beginTransaction();
+    q('DELETE FROM fv_records WHERE company_id = ? AND collection = ? AND id = ?', [$u['company_id'], $collection, $id]);
+    if ($collection === 'vehicles') {
+        $rows = q(
+            "SELECT collection, id, data FROM fv_records WHERE company_id = ? AND collection NOT IN ('vehicles', 'notifications')",
+            [$u['company_id']]
+        )->fetchAll();
+        foreach ($rows as $r) {
+            $doc = json_decode($r['data'], true);
+            if (is_array($doc) && ($doc['vehicleId'] ?? null) === $id) {
+                q('DELETE FROM fv_records WHERE company_id = ? AND collection = ? AND id = ?', [$u['company_id'], $r['collection'], $r['id']]);
+                $removed[$r['collection']][] = $r['id'];
+            }
+        }
+    }
+    db()->commit();
+    json_out(['removed' => $removed]);
 }
 
 function read_all_notifications(): void

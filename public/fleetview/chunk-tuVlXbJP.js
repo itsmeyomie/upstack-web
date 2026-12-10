@@ -1,1 +1,0 @@
-import{Bt as VI}from"./chunk-Aa6w7Qao.js";var i=class t{transform(e){return e?e.toLowerCase().replace(/_/g,` `).replace(/\b\w/g,r=>r.toUpperCase()):`—`}static ɵfac=function(r){return new(r||t)};static ɵpipe=VI({name:`enumLabel`,type:t,pure:!0})};export{i as t};

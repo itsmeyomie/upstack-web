@@ -1,0 +1,1 @@
+import{Nt as UI}from"./chunk-BQ4AX4Ra.js";import{A as Mo}from"./chunk-Doqoa1Vk.js";function m(r){return Mo(r,`KES`)}var i=class r{transform(e){return m(e)}static ɵfac=function(o){return new(o||r)};static ɵpipe=UI({name:`ksh`,type:r,pure:!0})};export{i as t};

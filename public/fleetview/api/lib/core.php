@@ -382,6 +382,19 @@ function collection_rules(): array
     ];
 }
 
+/**
+ * Who may delete records of a collection: whoever may add them, except drivers
+ * (drivers can correct their entries but not remove them). Approvals: managers only.
+ * Keep in step with PermissionService.canDelete() in the app.
+ */
+function delete_roles(string $collection): array
+{
+    if ($collection === 'approvals') {
+        return [SA, FM];
+    }
+    return array_values(array_diff(collection_rules()[$collection]['create'] ?? [], [DR]));
+}
+
 // ---------------------------------------------------------------- locale (keep in step with locale.model.ts)
 
 const LOCALE_DEFAULTS = [
